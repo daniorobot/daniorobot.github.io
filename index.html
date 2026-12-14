@@ -9,9 +9,7 @@
 @font-face{
   font-family:DNRBT;
   src:url("./dnrbt-mono-400-qr.woff2") format("woff2");
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
+  font-weight:400;font-style:normal;font-display:swap;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -20,12 +18,23 @@ body{
   font:400 14px/1.6 DNRBT,monospace;
   -webkit-font-smoothing:antialiased;
 }
+button,input{font:inherit}
+button{
+  color:inherit;background:none;border:0;border-radius:0;
+  min-height:48px;padding:12px;cursor:pointer;
+}
+button:disabled{opacity:.45;cursor:default}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{
+  outline:1px solid currentColor;outline-offset:4px;
+}
+button:active{opacity:.5}
 .page{
   min-height:100vh;min-height:100svh;
   display:flex;flex-direction:column;
 }
 header{
-  padding:8px 32px;min-height:64px;
+  min-height:64px;padding:8px 32px;
   display:flex;align-items:center;
 }
 .logo{display:block;width:100px;height:32px;object-fit:cover}
@@ -36,36 +45,19 @@ main{
 }
 nav{display:flex;flex-direction:column;align-items:center;gap:8px}
 nav a{
-  min-height:48px;display:flex;align-items:center;
-  justify-content:center;padding:12px 16px;
-  color:inherit;text-decoration:none;letter-spacing:.04em;
+  min-height:48px;padding:12px 16px;
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;letter-spacing:.04em;
 }
-button{
-  font:inherit;color:inherit;background:none;border:0;
-  border-radius:0;min-height:48px;padding:12px;cursor:pointer;
-}
-a{color:inherit}
-a:focus-visible,button:focus-visible{
-  outline:1px solid currentColor;outline-offset:4px;
-}
-button:disabled{opacity:.45;cursor:default}
-nav a:active,button:active{opacity:.5}
-#entrance{
-  margin-top:40px;text-align:center;
-  max-width:320px;
-}
+#entrance{margin-top:40px;text-align:center;max-width:320px}
 #open,#fallback{
-  font-size:10px;
-  text-decoration:underline;text-underline-offset:4px;
+  font-size:10px;text-decoration:underline;text-underline-offset:4px;
 }
-#open span{display:block}
-#entrance-status{
-  font-size:10px;margin:8px 0;
-}
-#entrance-status span{display:block}
+#open span,#instruction span{display:block}
+#instruction{font-size:10px}
 .overlay{
   position:fixed;inset:0;z-index:10;
-  background:#fff;color:#111;overflow-y:auto;
+  background:#fff;color:#111;overflow:auto;
   overscroll-behavior:contain;
 }
 .overlay.dark{background:#111;color:#fff}
@@ -77,12 +69,17 @@ nav a:active,button:active{opacity:.5}
   text-decoration:underline;text-underline-offset:4px;
 }
 h1{font-size:16px;font-weight:400;margin:40px 0 20px}
+#secret-trigger{
+  padding:0;min-height:48px;font-size:16px;
+  user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;
+}
 h2{font-size:13px;font-weight:400;margin:0}
+section{margin-top:36px}
 p{font-size:12px;line-height:1.8}
 .note{opacity:.65}
-section{margin-top:36px}
 .action{
-  padding-left:0;text-align:left;font-size:12px;
+  padding-left:0;font-size:12px;text-align:left;
   text-decoration:underline;text-underline-offset:4px;
 }
 .status{font-size:12px;overflow-wrap:anywhere}
@@ -92,6 +89,22 @@ section{margin-top:36px}
   display:block;margin-top:56px;font-size:11px;
   line-height:1.9;text-underline-offset:4px;
 }
+#gate input{
+  width:100%;max-width:160px;background:transparent;color:inherit;
+  border:0;border-bottom:1px solid currentColor;
+  padding:12px 0;border-radius:0;
+}
+#evil{
+  min-height:70vh;flex-direction:column;
+  align-items:flex-start;
+}
+#evil:not([hidden]){display:flex}
+.evil-title{font-size:40px;letter-spacing:-.08em;margin:48px 0 16px}
+body.evil-mode .overlay{
+  background:#100303;color:#e5b9b9;
+}
+#evil .code{opacity:.55}
+#evil-stop{margin-top:12px}
 @media(hover:hover){
   nav a:hover,button:hover{opacity:.65}
 }
@@ -107,20 +120,18 @@ section{margin-top:36px}
         alt="DNRBT" width="100" height="32">
     </a>
   </header>
-
   <main>
     <nav aria-label="Linki / Links">
       <a href="https://www.tiktok.com/@daniocoin">TIKTOK</a>
       <a href="https://www.instagram.com/daniocoin">INSTAGRAM</a>
       <a href="https://youtube.com/@daniorobot">YOUTUBE</a>
     </nav>
-
     <div id="entrance" hidden>
       <button id="open" type="button">
         CHCESZ ZOBACZYĆ COŚ CIEKAWEGO?
         <span lang="en">WANT TO SEE SOMETHING COOL?</span>
       </button>
-      <p id="entrance-status" role="status" hidden>
+      <p id="instruction" role="status" hidden>
         ODWRÓĆ TELEFON EKRANEM W DÓŁ
         <span lang="en">TURN YOUR PHONE SCREEN DOWN</span>
       </p>
@@ -132,7 +143,7 @@ section{margin-top:36px}
 </div>
 
 <div id="effects" class="overlay" role="dialog"
-  aria-modal="true" aria-labelledby="title" hidden>
+ aria-modal="true" aria-labelledby="panel-title" hidden>
   <div class="panel">
     <div class="top">
       <div class="languages" aria-label="Language">
@@ -142,592 +153,515 @@ section{margin-top:36px}
       <button id="close" type="button" data-i="close"></button>
     </div>
 
-    <h1 id="title">DNRBT</h1>
-    <p id="motion-hint" class="note" data-i="motionHint" hidden></p>
+    <div id="normal">
+      <h1 id="panel-title">
+        <button id="secret-trigger" type="button">DNRBT</button>
+      </h1>
 
-    <section>
-      <h2 data-i="vTitle"></h2>
-      <p data-i="vInfo"></p>
-      <p class="code">−·· ·− −· ·· −−− −·−· −−− ·· −·</p>
-      <button id="vibration" class="action" type="button"></button>
-      <p id="vStatus" class="status" role="status"></p>
-    </section>
+      <form id="gate" hidden autocomplete="off">
+        <label for="cipher">··· −−− ···</label><br>
+        <input id="cipher" type="password" inputmode="numeric"
+          maxlength="3" aria-label="Kod / Code">
+        <button class="action" type="submit">↵</button>
+      </form>
 
-    <section>
-      <h2 data-i="tTitle"></h2>
-      <p data-i="tInfo"></p>
+      <p id="motion-hint" class="note" data-i="motionHint" hidden></p>
+
+      <section>
+        <h2 data-i="vTitle"></h2>
+        <p data-i="vInfo"></p>
+        <p class="code">−·· ·− −· ·· −−− −·−· −−− ·· −·</p>
+        <button id="vibration" class="action" type="button"></button>
+        <p id="vStatus" class="status" role="status"></p>
+      </section>
+
+      <section>
+        <h2 data-i="tTitle"></h2>
+        <p data-i="tInfo"></p>
+        <p class="note" data-i="warning"></p>
+        <p class="code">−·· −· ·−· −··· −</p>
+        <button id="torch" class="action" type="button"></button>
+        <p id="tStatus" class="status" role="status"></p>
+      </section>
+
+      <a class="shop" href="https://www.dnrbt.com/" data-i="shop"></a>
+    </div>
+
+    <div id="evil" hidden>
+      <h1 class="evil-title">DNRBT_</h1>
+      <p class="code">−·· / −· / ·−· / −··· / −</p>
+      <p data-i="eInfo"></p>
       <p class="note" data-i="warning"></p>
-      <p class="code">−·· −· ·−· −··· −</p>
-      <button id="torch" class="action" type="button"></button>
-      <p id="tStatus" class="status" role="status"></p>
-    </section>
-
-    <section>
-      <h2>03 / NFC</h2>
-      <p data-i="nInfo"></p>
-      <button id="nfc" class="action" type="button"></button>
-      <p id="nStatus" class="status" role="status"></p>
-    </section>
-
-    <a class="shop" href="https://www.dnrbt.com/" data-i="shop"></a>
+      <button id="arm" class="action" type="button"></button>
+      <button id="evil-stop" class="action" type="button"
+        data-i="stop" hidden></button>
+      <p id="eStatus" class="status" role="status"></p>
+      <button id="back" class="action" type="button" data-i="back"></button>
+    </div>
   </div>
 </div>
 
 <script>
 (() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
+"use strict";
+const $ = id => document.getElementById(id);
+const dict = {
+ pl:{
+  close:"ZAKOŃCZ ×",
+  motionHint:"Odwróć telefon ponownie, żeby zmienić kolory.",
+  vTitle:"01 / DANIOCOIN W KODZIE MORSE’A",
+  vInfo:"Wibracje. Wyłącz tryb cichy i włącz dzwonek. Nie działa na każdym telefonie, m.in. w Safari na iPhonie.",
+  vStart:"POCZUJ",vPlaying:"Nadawanie…",vDone:"Nadane.",
+  vNone:"Wibracje są niedostępne lub zablokowane.",
+  tTitle:"02 / DNRBT W KODZIE MORSE’A",
+  tInfo:"Latarka. Wymaga dostępu do aparatu. Bez nagrywania i wysyłania obrazu.",
+  warning:"Pulsujące światło. Pomiń przy nadwrażliwości na błyski. Nie kieruj w oczy.",
+  tStart:"PRZYGOTUJ LATARKĘ",tSend:"NADAJ",
+  tReady:"Gotowe.",waiting:"Czekam na zgodę…",
+  tPlaying:"Nadawanie…",tDone:"Nadane. Latarka wyłączona.",
+  tNone:"Sterowanie latarką jest niedostępne.",
+  denied:"Brak zgody lub funkcja niedostępna.",
+  stop:"ZATRZYMAJ",stopped:"Wyłączone.",
+  shop:"Więcej nieoczywistych rzeczy. Tym razem do trzymania w rękach. dnrbt.com",
+  eInfo:"Ekran w dół: pulsuje latarka. Ekran do góry: pulsują wibracje. Do 8 sekund na efekt. Aparat i czujniki wymagają zgody.",
+  arm:"UZBRÓJ",armed:"UZBROJONE. ODWRÓĆ TELEFON.",
+  eLimited:"Czujnik ruchu niedostępny. Ten tryb nie zadziała.",
+  eNoTorch:"Latarka niedostępna. Pozostają wibracje, jeśli telefon je obsługuje.",
+  eLight:"ŚWIATŁO.",eVibe:"SYGNAŁ.",
+  eDone:"GOTOWE. ODWRÓĆ PONOWNIE LUB ZATRZYMAJ.",
+  back:"WRÓĆ"
+ },
+ en:{
+  close:"END ×",
+  motionHint:"Turn your phone over again to change the colours.",
+  vTitle:"01 / DANIOCOIN IN MORSE CODE",
+  vInfo:"Vibration. Turn off silent mode and enable your ringer. Not supported on every phone, including Safari on iPhone.",
+  vStart:"FEEL IT",vPlaying:"Sending…",vDone:"Sent.",
+  vNone:"Vibration is unavailable or blocked.",
+  tTitle:"02 / DNRBT IN MORSE CODE",
+  tInfo:"Torch. Requires camera access. Nothing is recorded or uploaded.",
+  warning:"Pulsing light. Skip if sensitive to flashing lights. Keep away from eyes.",
+  tStart:"PREPARE TORCH",tSend:"SEND",
+  tReady:"Ready.",waiting:"Waiting for permission…",
+  tPlaying:"Sending…",tDone:"Sent. Torch off.",
+  tNone:"Torch control is unavailable.",
+  denied:"Permission denied or feature unavailable.",
+  stop:"STOP",stopped:"Stopped.",
+  shop:"More unexpected things. This time to hold in your hands. dnrbt.com",
+  eInfo:"Screen down: torch pulses. Screen up: vibration pulses. Up to 8 seconds per effect. Camera and sensor access require permission.",
+  arm:"ARM",armed:"ARMED. TURN YOUR PHONE OVER.",
+  eLimited:"Motion sensor unavailable. This mode cannot run.",
+  eNoTorch:"Torch unavailable. Vibration may still work on supported phones.",
+  eLight:"LIGHT.",eVibe:"SIGNAL.",
+  eDone:"READY. TURN AGAIN OR STOP.",
+  back:"GO BACK"
+ }
+};
 
-  const copy = {
-    pl:{
-      close:"ZAKOŃCZ ×",
-      motionHint:"Odwróć telefon ponownie, żeby zmienić kolory.",
-      vTitle:"01 / DANIOCOIN W KODZIE MORSE’A",
-      vInfo:"Wibracje. Wyłącz tryb cichy i włącz dzwonek. Nie działa na każdym telefonie, m.in. w Safari na iPhonie.",
-      vStart:"POCZUJ",
-      vPlaying:"Nadawanie…",
-      vNone:"Wibracje są niedostępne lub zablokowane.",
-      vDone:"Nadane.",
-      tTitle:"02 / DNRBT W KODZIE MORSE’A",
-      tInfo:"Latarka. Zezwól na aparat. Bez nagrywania i wysyłania obrazu.",
-      warning:"Pulsujące światło. Pomiń, jeśli jesteś na nie wrażliwy. Nie kieruj w oczy.",
-      tStart:"PRZYGOTUJ LATARKĘ",
-      tReadyButton:"NADAJ",
-      tReady:"Gotowe.",
-      tWaiting:"Czekam na zgodę…",
-      tPlaying:"Nadawanie…",
-      tNone:"Sterowanie latarką jest niedostępne.",
-      tDone:"Nadane. Latarka wyłączona.",
-      nInfo:"Zbliż prawdziwy tag NFC, nie QR. Tylko wykrywanie, bez otwierania linków i zmiany zawartości. Niedostępne w Safari na iPhonie.",
-      nStart:"SZUKAJ TAGA",
-      nWait:"Zbliż tag NFC.",
-      nFound:"TAG WYKRYTY.",
-      nNone:"Web NFC jest niedostępne.",
-      nError:"Nie udało się odczytać. Zbliż tag ponownie.",
-      nEnd:"Skanowanie zakończone.",
-      stop:"ZATRZYMAJ",
-      stopped:"Wyłączone.",
-      denied:"Brak zgody lub funkcja niedostępna.",
-      shop:"Więcej nieoczywistych rzeczy. Tym razem do trzymania w rękach. dnrbt.com"
-    },
-    en:{
-      close:"END ×",
-      motionHint:"Turn your phone over again to change the colours.",
-      vTitle:"01 / DANIOCOIN IN MORSE CODE",
-      vInfo:"Vibration. Turn off silent mode and enable your ringer. Not supported on every phone, including Safari on iPhone.",
-      vStart:"FEEL IT",
-      vPlaying:"Sending…",
-      vNone:"Vibration is unavailable or blocked.",
-      vDone:"Sent.",
-      tTitle:"02 / DNRBT IN MORSE CODE",
-      tInfo:"Torch. Allow camera access. Nothing is recorded or uploaded.",
-      warning:"Pulsing light. Skip if you are sensitive to it. Keep away from eyes.",
-      tStart:"PREPARE TORCH",
-      tReadyButton:"SEND",
-      tReady:"Ready.",
-      tWaiting:"Waiting for permission…",
-      tPlaying:"Sending…",
-      tNone:"Torch control is unavailable.",
-      tDone:"Sent. Torch off.",
-      nInfo:"Hold a physical NFC tag nearby, not a QR code. Detection only. No links opened or tag contents changed. Unavailable in Safari on iPhone.",
-      nStart:"SCAN FOR A TAG",
-      nWait:"Hold an NFC tag nearby.",
-      nFound:"TAG DETECTED.",
-      nNone:"Web NFC is unavailable.",
-      nError:"Could not read. Hold the tag closer.",
-      nEnd:"Scanning ended.",
-      stop:"STOP",
-      stopped:"Stopped.",
-      denied:"Permission denied or feature unavailable.",
-      shop:"More unexpected things. This time to hold in your hands. dnrbt.com"
-    }
-  };
+let lang="pl",view="home",epoch=0,oldOverflow="";
+let stream=null,track=null,cameraPromise=null;
+let lightToken=0,lightTimer=null,lightWatchdog=null,lightActive=false;
+let vibTimer=null,vibOn=false,prepareTimer=null;
+let motionEnabled=false,motionRequest=null,motionGeneration=0;
+let gravityHandler=null,orientationHandler=null,gravitySeen=false;
+let faceTimer=null,faceCandidate=null,facePosition=null,entryTimer=null;
+let evilArmed=false,evilCycle=false,lightAvailable=false;
+let holdTimer=null;
 
-  const morse = {
-    D:"-..",A:".-",N:"-.",I:"..",
-    O:"---",C:"-.-.",R:".-.",B:"-...",T:"-"
-  };
+const morse={
+ D:"-..",A:".-",N:"-.",I:"..",O:"---",
+ C:"-.-.",R:".-.",B:"-...",T:"-"
+};
+const text=key=>dict[lang][key];
 
-  let lang = "pl", epoch = 0, previousOverflow = "";
-  let panelOpen = false, entranceBusy = false;
-  let motionToken = 0, motionOn = false;
-  let gravityListener = null, orientationListener = null;
-  let fallbackTimer = null, faceDownTimer = null;
-  let faceDown = false, latched = false, source = null;
-
-  const vibration = {on:false,timer:null};
-  const light = {
-    stream:null,track:null,busy:false,on:false,
-    token:0,timer:null,watchdog:null
-  };
-  const nfc = {controller:null,token:0,timer:null};
-
-  function t(key){return copy[lang][key]}
-
-  function message(id,key){
-    $(id).dataset.message = key || "";
-    $(id).textContent = key ? t(key) : "";
-  }
-
-  function labels(){
-    $("vibration").textContent = t(vibration.on ? "stop" : "vStart");
-    $("torch").textContent = t(
-      light.on ? "stop" : light.track ? "tReadyButton" : "tStart"
-    );
-    $("nfc").textContent = t(nfc.controller ? "stop" : "nStart");
-  }
-
-  function translate(next){
-    lang = next;
-    $("effects").lang = lang;
-    document.querySelectorAll("[data-i]").forEach(el => {
-      el.textContent = t(el.dataset.i);
-    });
-    document.querySelectorAll("[data-message]").forEach(el => {
-      el.textContent = el.dataset.message ? t(el.dataset.message) : "";
-    });
-    $("pl").setAttribute("aria-pressed",String(lang === "pl"));
-    $("en").setAttribute("aria-pressed",String(lang === "en"));
-    labels();
-  }
-
-  function sequence(word){
-    const result = [];
-    Array.from(word).forEach((letter,i) => {
-      const symbols = Array.from(morse[letter]);
-      symbols.forEach((symbol,j) => {
-        result.push({on:true,units:symbol === "-" ? 3 : 1});
-        if(j < symbols.length-1) result.push({on:false,units:1});
-      });
-      if(i < word.length-1) result.push({on:false,units:3});
-    });
-    return result;
-  }
-
-  function stopVibration(){
-    clearTimeout(vibration.timer);
-    if(navigator.vibrate){
-      try{navigator.vibrate(0)}catch(_){}
-    }
-    vibration.on = false;
-    labels();
-  }
-
-  function stopLight(){
-    light.token++;
-    clearTimeout(light.timer);
-    clearTimeout(light.watchdog);
-    if(light.stream){
-      light.stream.getTracks().forEach(track => track.stop());
-    }
-    light.stream = light.track = null;
-    light.on = false;
-    labels();
-  }
-
-  function stopNfc(){
-    nfc.token++;
-    clearTimeout(nfc.timer);
-    if(nfc.controller) nfc.controller.abort();
-    nfc.controller = null;
-    labels();
-  }
-
-  function stopHardware(){
-    epoch++;
-    stopVibration();
-    stopLight();
-    stopNfc();
-  }
-
-  function stopMotion(){
-    motionToken++;
-    motionOn = false;
-    if(gravityListener){
-      window.removeEventListener("devicemotion",gravityListener);
-    }
-    if(orientationListener){
-      window.removeEventListener("deviceorientation",orientationListener);
-    }
-    gravityListener = orientationListener = null;
-    clearTimeout(faceDownTimer);
-    clearTimeout(fallbackTimer);
-    faceDown = false;
-    latched = false;
-    source = null;
-    $("motion-hint").hidden = true;
-  }
-
-  function reveal(){
-    if(panelOpen) return;
-    panelOpen = true;
-    clearTimeout(fallbackTimer);
-    $("effects").classList.remove("dark");
-    $("effects").hidden = false;
-    $("motion-hint").hidden = !motionOn;
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    $("site").setAttribute("inert","");
-    $("close").focus();
-  }
-
-  // Trigger while screen-down, not when returning.
-  // Require screen-up again before accepting another flip.
-  function faceState(down,up){
-    if(!motionOn || document.hidden) return;
-
-    if(up){
-      faceDown = false;
-      latched = false;
-      clearTimeout(faceDownTimer);
-      faceDownTimer = null;
-      return;
-    }
-
-    if(!down){
-      faceDown = false;
-      clearTimeout(faceDownTimer);
-      faceDownTimer = null;
-      return;
-    }
-
-    faceDown = true;
-    if(latched || faceDownTimer) return;
-
-    faceDownTimer = setTimeout(() => {
-      faceDownTimer = null;
-      if(!motionOn || !faceDown || latched || document.hidden) return;
-
-      latched = true;
-      if(!panelOpen){
-        reveal();
-      }else{
-        $("effects").classList.toggle("dark");
-      }
-    },250);
-  }
-
-  async function armEntrance(){
-    if(entranceBusy) return;
-    entranceBusy = true;
-    $("open").disabled = true;
-    stopMotion();
-
-    const token = motionToken;
-    $("entrance-status").hidden = true;
-    $("fallback").hidden = true;
-
-    try{
-      if(!window.isSecureContext) throw new Error();
-
-      const Motion = window.DeviceMotionEvent;
-      const Orientation = window.DeviceOrientationEvent;
-
-      // Invoke permission requests directly within the tap gesture.
-      const requests = [];
-
-      if(Motion){
-        requests.push(
-          typeof Motion.requestPermission === "function"
-            ? Motion.requestPermission().then(x => x === "granted")
-            : Promise.resolve(true)
-        );
-      }else{
-        requests.push(Promise.resolve(false));
-      }
-
-      if(Orientation){
-        requests.push(
-          typeof Orientation.requestPermission === "function"
-            ? Orientation.requestPermission().then(x => x === "granted")
-            : Promise.resolve(true)
-        );
-      }else{
-        requests.push(Promise.resolve(false));
-      }
-
-      const permissions = await Promise.all(
-        requests.map(promise => promise.catch(() => false))
-      );
-      if(token !== motionToken || document.hidden) return;
-      if(!permissions.some(Boolean)) throw new Error();
-
-      motionOn = true;
-
-      // Gravity provides screen direction without angle-wrap issues.
-      if(permissions[0]){
-        gravityListener = event => {
-          const g = event.accelerationIncludingGravity;
-          if(!g || typeof g.z !== "number" || !Number.isFinite(g.z)) return;
-          source = "gravity";
-          faceState(g.z < -5.5,g.z > 4);
-        };
-        window.addEventListener("devicemotion",gravityListener);
-      }
-
-      // Orientation is a fallback if gravity data is unavailable.
-      if(permissions[1]){
-        orientationListener = event => {
-          if(source === "gravity") return;
-          const b = event.beta, g = event.gamma;
-          if(typeof b !== "number" || typeof g !== "number") return;
-          if(!Number.isFinite(b) || !Number.isFinite(g)) return;
-
-          const radians = Math.PI/180;
-          const facing = Math.cos(b*radians)*Math.cos(g*radians);
-          faceState(facing < -.6,facing > .4);
-        };
-        window.addEventListener("deviceorientation",orientationListener);
-      }
-
-      $("entrance-status").hidden = false;
-      $("motion-hint").hidden = !panelOpen;
-
-      // Fallback remains available if sensors deliver no useful reading.
-      fallbackTimer = setTimeout(() => {
-        if(!panelOpen) $("fallback").hidden = false;
-      },6000);
-    }catch(_){
-      if(token === motionToken) $("fallback").hidden = false;
-    }finally{
-      entranceBusy = false;
-      $("open").disabled = false;
-    }
-  }
-
-  $("vibration").addEventListener("click",() => {
-    if(vibration.on){
-      stopVibration();
-      return message("vStatus","stopped");
-    }
-    if(!navigator.vibrate) return message("vStatus","vNone");
-
-    const pattern = sequence("DANIOCOIN").map(item => item.units*70);
-    try{
-      if(!navigator.vibrate(pattern)) return message("vStatus","vNone");
-      vibration.on = true;
-      message("vStatus","vPlaying");
-      labels();
-      vibration.timer = setTimeout(() => {
-        vibration.on = false;
-        labels();
-        message("vStatus","vDone");
-      },pattern.reduce((sum,value) => sum+value,0));
-    }catch(_){
-      message("vStatus","vNone");
-    }
+function status(id,key){
+ $(id).dataset.message=key||"";
+ $(id).textContent=key?text(key):"";
+}
+function labels(){
+ $("vibration").textContent=text(vibOn?"stop":"vStart");
+ $("torch").textContent=text(lightActive?"stop":track?"tSend":"tStart");
+ $("arm").textContent=text(evilArmed?"stop":"arm");
+}
+function translate(next){
+ lang=next;
+ $("effects").lang=lang;
+ document.querySelectorAll("[data-i]").forEach(el=>{
+  el.textContent=text(el.dataset.i);
+ });
+ document.querySelectorAll("[data-message]").forEach(el=>{
+  el.textContent=el.dataset.message?text(el.dataset.message):"";
+ });
+ $("pl").setAttribute("aria-pressed",String(lang==="pl"));
+ $("en").setAttribute("aria-pressed",String(lang==="en"));
+ labels();
+}
+function steps(word){
+ const result=[];
+ Array.from(word).forEach((letter,i)=>{
+  const symbols=Array.from(morse[letter]);
+  symbols.forEach((symbol,j)=>{
+   result.push({on:true,ms:(symbol==="-"?3:1)});
+   if(j<symbols.length-1)result.push({on:false,ms:1});
   });
-
-  function sendLight(){
-    clearTimeout(light.timer);
-    clearTimeout(light.watchdog);
-    const token = light.token;
-    const track = light.track;
-    const steps = sequence("DNRBT");
-    let index = 0;
-
-    light.on = true;
-    message("tStatus","tPlaying");
-    labels();
-
-    light.watchdog = setTimeout(() => {
-      if(token !== light.token) return;
-      stopLight();
-      message("tStatus","stopped");
-    },45000);
-
-    async function step(){
-      if(token !== light.token) return;
-      if(document.hidden){
-        stopLight();
-        return;
-      }
-      if(index >= steps.length){
-        stopLight();
-        message("tStatus","tDone");
-        return;
-      }
-
-      const item = steps[index++];
-      try{
-        await track.applyConstraints({advanced:[{torch:item.on}]});
-        if(token !== light.token) return;
-        light.timer = setTimeout(step,item.units*350);
-      }catch(_){
-        if(token !== light.token) return;
-        stopLight();
-        message("tStatus","denied");
-      }
-    }
-    step();
+  if(i<word.length-1)result.push({on:false,ms:3});
+ });
+ return result;
+}
+function stopVibration(){
+ clearTimeout(vibTimer);
+ try{if(navigator.vibrate)navigator.vibrate(0)}catch(_){}
+ vibOn=false;labels();
+}
+function vibrate(pattern){
+ try{return !!navigator.vibrate&&navigator.vibrate(pattern)}
+ catch(_){return false}
+}
+function haltLight(release=false){
+ lightToken++;
+ clearTimeout(lightTimer);clearTimeout(lightWatchdog);
+ clearTimeout(prepareTimer);
+ lightActive=false;
+ if(release){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=track=null;lightAvailable=false;
+ }else if(track){
+  track.applyConstraints({advanced:[{torch:false}]}).catch(()=>{
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   stream=track=null;lightAvailable=false;labels();
+  });
+ }
+ labels();
+}
+function stopHardware(){
+ epoch++;stopVibration();haltLight(true);
+}
+async function prepareCamera(){
+ if(track&&track.readyState==="live")return lightAvailable;
+ if(cameraPromise)return cameraPromise;
+ const session=epoch;
+ cameraPromise=(async()=>{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error();
+  const incoming=await navigator.mediaDevices.getUserMedia({
+   audio:false,video:{facingMode:{ideal:"environment"}}
+  });
+  if(session!==epoch||document.hidden){
+   incoming.getTracks().forEach(t=>t.stop());return false;
   }
-
-  $("torch").addEventListener("click",async () => {
-    if(light.on){
-      stopLight();
-      return message("tStatus","stopped");
-    }
-    if(light.busy) return;
-    if(light.track){
-      sendLight();
-      return;
-    }
-
-    light.busy = true;
-    $("torch").disabled = true;
-    const token = ++light.token;
-    const session = epoch;
-    message("tStatus","tWaiting");
-
-    try{
-      if(!navigator.mediaDevices ||
-         !navigator.mediaDevices.getUserMedia) throw new Error();
-
-      const incoming = await navigator.mediaDevices.getUserMedia({
-        audio:false,
-        video:{facingMode:{ideal:"environment"}}
-      });
-
-      if(token !== light.token || session !== epoch || document.hidden){
-        incoming.getTracks().forEach(track => track.stop());
-        return;
-      }
-
-      light.stream = incoming;
-      light.track = incoming.getVideoTracks()[0];
-      const capabilities = light.track.getCapabilities
-        ? light.track.getCapabilities() : {};
-
-      if(!capabilities.torch){
-        stopLight();
-        message("tStatus","tNone");
-        return;
-      }
-
-      await light.track.applyConstraints({advanced:[{torch:false}]});
-      if(token !== light.token) return;
-      message("tStatus","tReady");
-      labels();
-
-      light.timer = setTimeout(() => {
-        if(token !== light.token) return;
-        stopLight();
-        message("tStatus","stopped");
-      },30000);
-    }catch(_){
-      if(token === light.token){
-        stopLight();
-        message("tStatus","denied");
-      }
-    }finally{
-      light.busy = false;
-      $("torch").disabled = false;
-    }
-  });
-
-  $("nfc").addEventListener("click",async () => {
-    if(nfc.controller){
-      stopNfc();
-      return message("nStatus","stopped");
-    }
-    if(!("NDEFReader" in window)) return message("nStatus","nNone");
-
-    const token = ++nfc.token;
-    const controller = new AbortController();
-    nfc.controller = controller;
-    labels();
-
-    try{
-      const reader = new NDEFReader();
-      reader.onreading = () => {
-        if(token !== nfc.token) return;
-        stopNfc();
-        message("nStatus","nFound");
-      };
-      reader.onreadingerror = () => {
-        if(token === nfc.token) message("nStatus","nError");
-      };
-
-      await reader.scan({signal:controller.signal});
-      if(token !== nfc.token || controller.signal.aborted) return;
-      message("nStatus","nWait");
-
-      nfc.timer = setTimeout(() => {
-        stopNfc();
-        message("nStatus","nEnd");
-      },20000);
-    }catch(_){
-      if(token === nfc.token && !controller.signal.aborted){
-        stopNfc();
-        message("nStatus","denied");
-      }
-    }
-  });
-
-  function clearMessages(){
-    ["vStatus","tStatus","nStatus"].forEach(id => message(id,""));
+  const candidate=incoming.getVideoTracks()[0];
+  const capabilities=candidate?.getCapabilities?.()||{};
+  if(!candidate||!capabilities.torch){
+   incoming.getTracks().forEach(t=>t.stop());return false;
   }
-
-  function close(){
-    stopHardware();
-    stopMotion();
-    clearMessages();
-    panelOpen = false;
-    $("effects").hidden = true;
-    $("effects").classList.remove("dark");
-    $("site").removeAttribute("inert");
-    document.body.style.overflow = previousOverflow;
-    $("entrance-status").hidden = true;
-    $("fallback").hidden = true;
-    $("open").focus();
+  stream=incoming;track=candidate;
+  await candidate.applyConstraints({advanced:[{torch:false}]});
+  if(session!==epoch)return false;
+  lightAvailable=true;labels();return true;
+ })();
+ try{return await cameraPromise}
+ finally{cameraPromise=null}
+}
+function playLight(sequence,limit,onDone){
+ haltLight(false);
+ if(!track||track.readyState!=="live")return false;
+ const token=lightToken,currentTrack=track;
+ let index=0;
+ lightActive=true;labels();
+ function finish(){
+  if(token!==lightToken)return;
+  haltLight(false);onDone();
+ }
+ lightWatchdog=setTimeout(finish,limit);
+ async function next(){
+  if(token!==lightToken||document.hidden)return;
+  if(index>=sequence.length){finish();return}
+  const item=sequence[index++];
+  try{
+   await currentTrack.applyConstraints({advanced:[{torch:item.on}]});
+   if(token!==lightToken)return;
+   lightTimer=setTimeout(next,item.ms);
+  }catch(_){
+   if(token!==lightToken)return;
+   haltLight(true);
+   status(view==="evil"?"eStatus":"tStatus","tNone");
   }
+ }
+ next();return true;
+}
 
-  $("entrance").hidden = false;
-  $("open").addEventListener("click",armEntrance);
-  $("fallback").addEventListener("click",reveal);
-  $("close").addEventListener("click",close);
-  $("pl").addEventListener("click",() => translate("pl"));
-  $("en").addEventListener("click",() => translate("en"));
+function openPanel(){
+ if(view!=="home")return;
+ view="normal";clearTimeout(entryTimer);
+ oldOverflow=document.body.style.overflow;
+ document.body.style.overflow="hidden";
+ $("effects").classList.remove("dark");
+ $("effects").hidden=false;
+ $("site").setAttribute("inert","");
+ $("motion-hint").hidden=!motionEnabled;
+ $("close").focus();
+}
+function onFace(position){
+ if(document.hidden)return;
+ if(view==="home"){
+  if(position==="down")openPanel();
+  return;
+ }
+ if(view==="normal"){
+  if(position==="down")$("effects").classList.toggle("dark");
+  return;
+ }
+ if(view!=="evil"||!evilArmed)return;
 
-  $("effects").addEventListener("keydown",event => {
-    if(event.key === "Escape"){
-      close();
-      return;
-    }
-    if(event.key !== "Tab") return;
+ if(position==="down"){
+  evilCycle=true;
+  stopVibration();
+  if(lightAvailable){
+   status("eStatus","eLight");
+   const pulse=Array.from({length:160},(_,i)=>({
+    on:i%2===0,ms:50
+   }));
+   playLight(pulse,8000,()=>status("eStatus","eDone"));
+  }else status("eStatus","eNoTorch");
+ }else if(evilCycle){
+  evilCycle=false;
+  haltLight(false);stopVibration();
+  const pulse=Array.from({length:151},()=>50);
+  if(vibrate(pulse)){
+   vibOn=true;labels();status("eStatus","eVibe");
+   vibTimer=setTimeout(()=>{
+    stopVibration();status("eStatus","eDone");
+   },7500);
+  }else status("eStatus","vNone");
+ }
+}
+function observeFace(value){
+ const candidate=value<-.58?"down":value>.4?"up":null;
+ if(!candidate){
+  clearTimeout(faceTimer);faceTimer=null;faceCandidate=null;return;
+ }
+ if(candidate===facePosition||candidate===faceCandidate)return;
+ clearTimeout(faceTimer);
+ faceCandidate=candidate;
+ faceTimer=setTimeout(()=>{
+  faceTimer=null;faceCandidate=null;
+  if(!motionEnabled||document.hidden)return;
+  facePosition=candidate;onFace(candidate);
+ },250);
+}
+function detachMotion(){
+ motionGeneration++;motionEnabled=false;
+ clearTimeout(faceTimer);clearTimeout(entryTimer);
+ if(gravityHandler)window.removeEventListener("devicemotion",gravityHandler);
+ if(orientationHandler)window.removeEventListener("deviceorientation",orientationHandler);
+ gravityHandler=orientationHandler=null;
+ facePosition=faceCandidate=null;gravitySeen=false;
+}
+function requestMotion(){
+ if(motionEnabled)return Promise.resolve(true);
+ if(motionRequest)return motionRequest;
+ const generation=motionGeneration;
+ // Permission calls happen synchronously during the user's tap.
+ const M=window.DeviceMotionEvent,O=window.DeviceOrientationEvent;
+ const permission=Type=>{
+  if(!Type||!window.isSecureContext)return Promise.resolve(false);
+  try{
+   return typeof Type.requestPermission==="function"
+    ?Type.requestPermission().then(x=>x==="granted").catch(()=>false)
+    :Promise.resolve(true);
+  }catch(_){return Promise.resolve(false)}
+ };
+ const requests=[permission(M),permission(O)];
+ motionRequest=Promise.all(requests).then(([m,o])=>{
+  if(generation!==motionGeneration||document.hidden||(!m&&!o))return false;
+  motionEnabled=true;
+  if(m){
+   gravityHandler=event=>{
+    const z=event.accelerationIncludingGravity?.z;
+    if(typeof z!=="number"||!Number.isFinite(z))return;
+    gravitySeen=true;observeFace(z/9.81);
+   };
+   window.addEventListener("devicemotion",gravityHandler);
+  }
+  if(o){
+   orientationHandler=event=>{
+    if(gravitySeen)return;
+    const {beta,gamma}=event;
+    if(typeof beta!=="number"||typeof gamma!=="number")return;
+    observeFace(Math.cos(beta*Math.PI/180)*Math.cos(gamma*Math.PI/180));
+   };
+   window.addEventListener("deviceorientation",orientationHandler);
+  }
+  return true;
+ }).finally(()=>{motionRequest=null});
+ return motionRequest;
+}
+function disarm(){
+ evilArmed=false;evilCycle=false;stopHardware();
+ $("evil-stop").hidden=true;labels();
+}
+function goBack(){
+ disarm();view="normal";
+ document.body.classList.remove("evil-mode");
+ $("evil").hidden=true;$("normal").hidden=false;
+ $("secret-trigger").focus();
+}
+function close(){
+ disarm();detachMotion();
+ clearTimeout(holdTimer);
+ document.body.classList.remove("evil-mode");
+ $("effects").hidden=true;$("effects").classList.remove("dark");
+ $("evil").hidden=true;$("normal").hidden=false;
+ $("gate").hidden=true;$("cipher").value="";
+ $("site").removeAttribute("inert");
+ document.body.style.overflow=oldOverflow;
+ $("open").hidden=false;$("instruction").hidden=true;
+ $("fallback").hidden=true;
+ ["vStatus","tStatus","eStatus"].forEach(id=>status(id,""));
+ view="home";$("open").focus();
+}
 
-    const items = Array.from(
-      $("effects").querySelectorAll("button:not(:disabled),a[href]")
-    );
-    const first = items[0], last = items[items.length-1];
+$("entrance").hidden=false;
+$("open").addEventListener("click",async()=>{
+ const session=epoch;
+ $("open").disabled=true;
+ const ok=await requestMotion();
+ $("open").disabled=false;
+ if(session!==epoch||view!=="home"||document.hidden)return;
+ if(ok){
+  $("open").hidden=true;$("instruction").hidden=false;
+  entryTimer=setTimeout(()=>{$("fallback").hidden=false},6000);
+ }else $("fallback").hidden=false;
+});
+$("fallback").addEventListener("click",openPanel);
+$("close").addEventListener("click",close);
+$("back").addEventListener("click",goBack);
+$("pl").addEventListener("click",()=>translate("pl"));
+$("en").addEventListener("click",()=>translate("en"));
 
-    if(event.shiftKey && document.activeElement === first){
-      event.preventDefault();
-      last.focus();
-    }else if(!event.shiftKey && document.activeElement === last){
-      event.preventDefault();
-      first.focus();
-    }
+$("vibration").addEventListener("click",()=>{
+ if(vibOn){stopVibration();status("vStatus","stopped");return}
+ const pattern=steps("DANIOCOIN").map(item=>item.ms*70);
+ if(!vibrate(pattern)){status("vStatus","vNone");return}
+ vibOn=true;labels();status("vStatus","vPlaying");
+ vibTimer=setTimeout(()=>{
+  stopVibration();status("vStatus","vDone");
+ },pattern.reduce((sum,value)=>sum+value,0));
+});
+
+$("torch").addEventListener("click",async()=>{
+ if(lightActive){
+  haltLight(true);status("tStatus","stopped");return;
+ }
+ if(cameraPromise)return;
+ if(track){
+  status("tStatus","tPlaying");
+  playLight(steps("DNRBT").map(item=>({
+   on:item.on,ms:item.ms*350
+  })),45000,()=>{
+   haltLight(true);status("tStatus","tDone");
   });
+  return;
+ }
+ const session=epoch;
+ $("torch").disabled=true;status("tStatus","waiting");
+ try{
+  const ok=await prepareCamera();
+  if(session!==epoch||view!=="normal")return;
+  status("tStatus",ok?"tReady":"tNone");
+  if(ok)prepareTimer=setTimeout(()=>{
+   haltLight(true);status("tStatus","stopped");
+  },30000);
+ }catch(_){
+  if(session===epoch){haltLight(true);status("tStatus","denied")}
+ }finally{$("torch").disabled=false}
+});
 
-  document.addEventListener("visibilitychange",() => {
-    if(document.hidden){
-      stopHardware();
-      clearMessages();
-      clearTimeout(faceDownTimer);
-      faceDownTimer = null;
-      faceDown = false;
-      // Wait for screen-up before accepting another flip.
-      latched = true;
-    }
-  });
+function cancelHold(){clearTimeout(holdTimer)}
+$("secret-trigger").addEventListener("pointerdown",event=>{
+ if(event.button!==0)return;
+ cancelHold();
+ holdTimer=setTimeout(()=>{
+  $("gate").hidden=false;$("cipher").focus();
+ },2000);
+});
+["pointerup","pointercancel","pointerleave"].forEach(name=>{
+ $("secret-trigger").addEventListener(name,cancelHold);
+});
+$("secret-trigger").addEventListener("contextmenu",event=>event.preventDefault());
+$("secret-trigger").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){
+  $("gate").hidden=false;$("cipher").focus();
+ }
+});
+$("gate").addEventListener("submit",event=>{
+ event.preventDefault();
+ if($("cipher").value!=="666"){
+  $("cipher").value="";return;
+ }
+ stopHardware();view="evil";
+ $("cipher").value="";$("gate").hidden=true;
+ $("normal").hidden=true;$("evil").hidden=false;
+ document.body.classList.add("evil-mode");
+ status("eStatus","");$("arm").focus();
+});
 
-  window.addEventListener("pagehide",() => {
-    stopHardware();
-    stopMotion();
-  });
+$("arm").addEventListener("click",async()=>{
+ if(evilArmed){disarm();status("eStatus","stopped");return}
+ if(cameraPromise)return;
+ const session=epoch;
+ $("arm").disabled=true;status("eStatus","waiting");
 
-  translate("pl");
+ // Both permission requests originate from this explicit tap.
+ const sensorRequest=requestMotion();
+ const cameraRequest=prepareCamera().catch(()=>false);
+
+ try{
+  const [sensor,camera]=await Promise.all([sensorRequest,cameraRequest]);
+  if(session!==epoch||view!=="evil"||document.hidden)return;
+  if(!sensor){
+   haltLight(true);status("eStatus","eLimited");return;
+  }
+  evilArmed=true;evilCycle=false;lightAvailable=camera;
+  $("evil-stop").hidden=false;
+  status("eStatus",camera?"armed":"eNoTorch");
+  labels();
+ }catch(_){
+  if(session===epoch){disarm();status("eStatus","denied")}
+ }finally{$("arm").disabled=false}
+});
+$("evil-stop").addEventListener("click",()=>{
+ disarm();status("eStatus","stopped");
+});
+
+$("effects").addEventListener("keydown",event=>{
+ if(event.key==="Escape"){close();return}
+ if(event.key!=="Tab")return;
+ const items=Array.from($("effects").querySelectorAll(
+  "button:not(:disabled),a[href],input"
+ )).filter(el=>el.getClientRects().length);
+ const first=items[0],last=items[items.length-1];
+ if(event.shiftKey&&document.activeElement===first){
+  event.preventDefault();last.focus();
+ }else if(!event.shiftKey&&document.activeElement===last){
+  event.preventDefault();first.focus();
+ }
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  disarm();cancelHold();
+  clearTimeout(faceTimer);faceTimer=null;
+  faceCandidate=null;
+  ["vStatus","tStatus"].forEach(id=>status(id,""));
+  if(view==="evil")status("eStatus","stopped");
+ }else if(view==="home"&&!$("open").hidden){
+  $("fallback").hidden=false;
+ }
+});
+window.addEventListener("pagehide",()=>{
+ disarm();detachMotion();cancelHold();
+});
+translate("pl");
 })();
 </script>
 </body>
