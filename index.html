@@ -5,92 +5,162 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>DNRBT</title>
+
 <style>
 @font-face{
   font-family:DNRBT;
   src:url("./dnrbt-mono-400-qr.woff2") format("woff2");
-  font-style:normal;font-weight:400;font-display:swap;
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
-  margin:0;background:#fff;color:#111;
+  margin:0;
+  background:#fff;
+  color:#111;
   font:400 14px/1.6 DNRBT,monospace;
   -webkit-font-smoothing:antialiased;
 }
 .page{
-  min-height:100vh;min-height:100svh;
-  display:flex;flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
 }
 header{
-  padding:8px 32px;min-height:64px;
-  display:flex;align-items:center;
+  padding:8px 32px;
+  min-height:64px;
+  display:flex;
+  align-items:center;
 }
-.logo{display:block;width:100px;height:32px;object-fit:cover}
+.logo{
+  display:block;
+  width:100px;
+  height:32px;
+  object-fit:cover;
+}
 main{
-  flex:1;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
   padding:48px 24px 112px;
 }
-nav{display:flex;flex-direction:column;align-items:center;gap:8px}
+nav{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
 nav a{
-  min-height:48px;display:flex;align-items:center;
-  justify-content:center;padding:12px 16px;
-  color:inherit;text-decoration:none;letter-spacing:.04em;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 16px;
+  color:inherit;
+  text-decoration:none;
+  letter-spacing:.04em;
 }
 button{
-  font:inherit;color:inherit;background:none;border:0;
-  border-radius:0;min-height:48px;padding:12px;cursor:pointer;
+  font:inherit;
+  color:inherit;
+  background:none;
+  border:0;
+  border-radius:0;
+  min-height:48px;
+  padding:12px;
+  cursor:pointer;
 }
 a{color:inherit}
 a:focus-visible,button:focus-visible{
-  outline:1px solid currentColor;outline-offset:4px;
+  outline:1px solid currentColor;
+  outline-offset:4px;
 }
 button:disabled{opacity:.45;cursor:default}
 nav a:active,button:active{opacity:.5}
 #open{
-  margin-top:40px;font-size:10px;
-  text-decoration:underline;text-underline-offset:4px;
+  margin-top:40px;
+  font-size:10px;
+  text-decoration:underline;
+  text-underline-offset:4px;
 }
 #open span{display:block}
 .overlay{
-  position:fixed;inset:0;z-index:10;background:#fff;
-  overflow-y:auto;overscroll-behavior:contain;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#fff;
+  color:#111;
+  overflow-y:auto;
+  overscroll-behavior:contain;
 }
-.panel{max-width:440px;margin:auto;padding:20px 24px 56px}
-.top{display:flex;align-items:center;justify-content:space-between}
+.overlay.inverted{
+  background:#111;
+  color:#fff;
+}
+.panel{
+  max-width:440px;
+  margin:auto;
+  padding:20px 24px 56px;
+}
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
 .languages{display:flex}
 .languages button{font-size:12px}
 .languages [aria-pressed="true"]{
-  text-decoration:underline;text-underline-offset:4px;
+  text-decoration:underline;
+  text-underline-offset:4px;
 }
-h1{font-size:16px;font-weight:400;margin:40px 0 20px}
-h2{font-size:13px;font-weight:400;margin:0}
+h1{
+  font-size:16px;
+  font-weight:400;
+  margin:40px 0 20px;
+}
+h2{
+  font-size:13px;
+  font-weight:400;
+  margin:0;
+}
 p{font-size:12px;line-height:1.8}
-.note{color:#555}
+.note{opacity:.7}
 section{margin-top:36px}
 .action{
-  padding-left:0;text-align:left;font-size:12px;
-  text-decoration:underline;text-underline-offset:4px;
+  padding-left:0;
+  text-align:left;
+  font-size:12px;
+  text-decoration:underline;
+  text-underline-offset:4px;
 }
 .status{font-size:12px;overflow-wrap:anywhere}
 .status:empty{display:none}
-.code{font-size:11px;letter-spacing:.08em;overflow-wrap:anywhere}
-#signal{
-  width:20px;height:20px;border:1px solid #111;
-  border-radius:50%;margin:16px 0;
+.code{
+  font-size:11px;
+  letter-spacing:.08em;
+  overflow-wrap:anywhere;
 }
-#signal.done{background:#111}
 .shop{
-  display:block;margin-top:56px;font-size:11px;
-  line-height:1.9;text-underline-offset:4px;
+  display:block;
+  margin-top:56px;
+  font-size:11px;
+  line-height:1.9;
+  text-underline-offset:4px;
 }
 @media(hover:hover){
   nav a:hover,button:hover{opacity:.65}
 }
-@media(max-width:600px){header{padding-inline:16px}}
+@media(max-width:600px){
+  header{padding-inline:16px}
+}
 </style>
 </head>
+
 <body>
 <div class="page" id="site">
   <header>
@@ -100,12 +170,14 @@ section{margin-top:36px}
         alt="DNRBT" width="100" height="32">
     </a>
   </header>
+
   <main>
     <nav aria-label="Linki / Links">
       <a href="https://www.tiktok.com/@daniocoin">TIKTOK</a>
       <a href="https://www.instagram.com/daniocoin">INSTAGRAM</a>
       <a href="https://youtube.com/@daniorobot">YOUTUBE</a>
     </nav>
+
     <button id="open" type="button" hidden>
       CHCESZ ZOBACZYĆ COŚ FAJNEGO?
       <span lang="en">WANT TO SEE SOMETHING COOL?</span>
@@ -113,7 +185,7 @@ section{margin-top:36px}
   </main>
 </div>
 
-<div id="experiment" class="overlay" role="dialog"
+<div id="effects" class="overlay" role="dialog"
   aria-modal="true" aria-labelledby="title" hidden>
   <div class="panel">
     <div class="top">
@@ -124,13 +196,12 @@ section{margin-top:36px}
       <button id="close" type="button" data-i="close"></button>
     </div>
 
-    <h1 id="title">DNRBT / EXPERIMENT</h1>
-    <p class="note" data-i="intro"></p>
+    <h1 id="title">DNRBT</h1>
 
     <section>
       <h2 data-i="vTitle"></h2>
       <p data-i="vInfo"></p>
-      <p class="code">DANIOCOIN / −·· ·− −· ·· −−− −·−· −−− ·· −·</p>
+      <p class="code">−·· ·− −· ·· −−− −·−· −−− ·· −·</p>
       <button id="vibration" class="action" type="button"></button>
       <p id="vStatus" class="status" role="status"></p>
     </section>
@@ -139,7 +210,7 @@ section{margin-top:36px}
       <h2 data-i="tTitle"></h2>
       <p data-i="tInfo"></p>
       <p class="note" data-i="warning"></p>
-      <p class="code">DNRBT / −·· −· ·−· −··· −</p>
+      <p class="code">−·· −· ·−· −··· −</p>
       <button id="torch" class="action" type="button"></button>
       <p id="tStatus" class="status" role="status"></p>
     </section>
@@ -148,7 +219,6 @@ section{margin-top:36px}
       <h2 data-i="mTitle"></h2>
       <p data-i="mInfo"></p>
       <button id="motion" class="action" type="button"></button>
-      <div id="signal" aria-hidden="true"></div>
       <p id="mStatus" class="status" role="status"></p>
     </section>
 
@@ -171,136 +241,126 @@ section{margin-top:36px}
   const copy = {
     pl:{
       close:"ZAKOŃCZ ×",
-      intro:"Kilka rzeczy, które potrafi Twój telefon. Uruchamiasz je osobno. Możesz odmówić każdej zgody. Dane z aparatu, czujników i NFC nie są zapisywane ani wysyłane.",
-      vTitle:"01 / POCZUJ DANIOCOIN",
-      vInfo:"DANIOCOIN w alfabecie Morse’a. Krótkie i długie wibracje. Safari na iPhonie nie obsługuje tej funkcji.",
-      vStart:"NADAJ SYGNAŁ",
-      vPlaying:"Trwa nadawanie. Jeśli nic nie czujesz, wibracje mogą być blokowane przez urządzenie lub jego ustawienia.",
+      vTitle:"01 / DANIOCOIN W KODZIE MORSE’A",
+      vInfo:"Wibracje. Wyłącz tryb cichy i włącz dzwonek. Nie działa na każdym telefonie, m.in. w Safari na iPhonie.",
+      vStart:"POCZUJ",
+      vPlaying:"Nadawanie…",
       vNone:"Wibracje są niedostępne lub zablokowane.",
-      vDone:"Koniec sygnału.",
-      tTitle:"02 / WYŚLIJ DNRBT",
-      tInfo:"Latarka nada DNRBT alfabetem Morse’a, jeden raz i w wolnym tempie. Potrzebna jest zgoda na tylny aparat. Obraz pozostaje na urządzeniu, bez nagrywania i wysyłania.",
-      warning:"UWAGA: PULSUJĄCE ŚWIATŁO. Nie uruchamiaj przy nadwrażliwości na błyski. Nie kieruj latarki w oczy ludzi ani zwierząt.",
-      tStart:"ZEZWÓL NA APARAT I PRZYGOTUJ",
-      tReadyButton:"ROZPOCZNIJ SYGNAŁ ŚWIETLNY",
-      tReady:"Aparat gotowy. Następne dotknięcie uruchomi pulsującą latarkę.",
-      tWaiting:"Oczekiwanie na aparat…",
-      tPlaying:"Nadawanie DNRBT…",
-      tNone:"Ten aparat lub przeglądarka nie udostępnia sterowania latarką.",
-      tDone:"DNRBT nadane. Aparat i latarka wyłączone.",
+      vDone:"Nadane.",
+      tTitle:"02 / DNRBT W KODZIE MORSE’A",
+      tInfo:"Latarka. Zezwól na aparat, aby uruchomić światło. Bez nagrywania i wysyłania obrazu.",
+      warning:"Pulsujące światło. Pomiń, jeśli jesteś na nie wrażliwy.",
+      tStart:"PRZYGOTUJ LATARKĘ",
+      tReadyButton:"NADAJ",
+      tReady:"Gotowe. Nie kieruj światła w oczy.",
+      tWaiting:"Czekam na zgodę…",
+      tPlaying:"Nadawanie…",
+      tNone:"Sterowanie latarką jest niedostępne.",
+      tDone:"Nadane. Latarka wyłączona.",
       mTitle:"03 / DRUGA STRONA",
-      mInfo:"Uruchom czujnik i zaakceptuj zgodę, jeśli telefon zapyta. Trzymając telefon bezpiecznie, odwróć go ekranem w dół na chwilę, a następnie z powrotem.",
-      mStart:"URUCHOM CZUJNIK",
-      mWait:"Odwróć telefon ekranem w dół…",
-      mBack:"Teraz odwróć ekran do siebie.",
-      mDone:"WRÓCIŁEŚ.",
-      mNone:"Nie otrzymano danych z czujnika.",
-      mTimeout:"Czas minął. Możesz spróbować ponownie.",
-      nInfo:"Opcjonalne. Potrzebujesz prawdziwego taga NFC, nie kodu QR. Zezwól na skanowanie i zbliż tag do telefonu. Nie otwieramy linków ani nie zmieniamy zawartości taga. Safari na iPhonie nie obsługuje Web NFC.",
+      mInfo:"Uruchom. Odwróć telefon ekranem w dół na chwilę, potem z powrotem. Kolory się odwrócą.",
+      mStart:"URUCHOM",
+      mWait:"Odwróć telefon.",
+      mBack:"Teraz wróć.",
+      mDone:"DRUGA STRONA.",
+      mNone:"Czujnik jest niedostępny.",
+      mTimeout:"Spróbuj jeszcze raz.",
+      nInfo:"Zbliż prawdziwy tag NFC, nie QR. Tylko wykrywanie, bez otwierania linków i zmiany zawartości. Niedostępne w Safari na iPhonie.",
       nStart:"SZUKAJ TAGA",
-      nWait:"Zbliż tag NFC. Skanowanie potrwa maksymalnie 20 sekund.",
+      nWait:"Zbliż tag NFC.",
       nFound:"TAG WYKRYTY.",
-      nNone:"Web NFC jest niedostępne w tej przeglądarce.",
-      nError:"Nie udało się odczytać taga. Spróbuj ponownie go zbliżyć.",
+      nNone:"Web NFC jest niedostępne.",
+      nError:"Nie udało się odczytać. Zbliż tag ponownie.",
       nEnd:"Skanowanie zakończone.",
       stop:"ZATRZYMAJ",
       stopped:"Wyłączone.",
-      denied:"Brak zgody lub błąd urządzenia. Pozostałe efekty są nadal dostępne.",
-      shop:"Więcej nieoczywistych rzeczy, tym razem do trzymania w rękach. dnrbt.com"
+      denied:"Brak zgody lub funkcja niedostępna.",
+      shop:"Więcej nieoczywistych rzeczy. Tym razem do trzymania w rękach. dnrbt.com"
     },
     en:{
       close:"END ×",
-      intro:"A few things your phone can do. Start each separately. You can decline any permission. Camera, sensor and NFC data are never saved or uploaded.",
-      vTitle:"01 / FEEL DANIOCOIN",
-      vInfo:"DANIOCOIN in Morse code. Short and long vibrations. Safari on iPhone does not support this feature.",
-      vStart:"SEND SIGNAL",
-      vPlaying:"Sending. If you feel nothing, your device or settings may be blocking vibration.",
+      vTitle:"01 / DANIOCOIN IN MORSE CODE",
+      vInfo:"Vibration. Turn off silent mode and enable your ringer. Not supported on every phone, including Safari on iPhone.",
+      vStart:"FEEL IT",
+      vPlaying:"Sending…",
       vNone:"Vibration is unavailable or blocked.",
-      vDone:"Signal complete.",
-      tTitle:"02 / SEND DNRBT",
-      tInfo:"The torch will send DNRBT in slow Morse code, once. Requires rear-camera permission. The camera stream stays on your device. Nothing is recorded or uploaded.",
-      warning:"WARNING: PULSING LIGHT. Do not start if you are sensitive to flashing lights. Keep the torch away from people’s and animals’ eyes.",
-      tStart:"ALLOW CAMERA AND PREPARE",
-      tReadyButton:"START LIGHT SIGNAL",
-      tReady:"Camera ready. Your next tap starts the pulsing torch.",
-      tWaiting:"Waiting for camera access…",
-      tPlaying:"Sending DNRBT…",
-      tNone:"This camera or browser does not provide torch control.",
-      tDone:"DNRBT sent. Camera and torch off.",
+      vDone:"Sent.",
+      tTitle:"02 / DNRBT IN MORSE CODE",
+      tInfo:"Torch. Allow camera access to use the light. Nothing is recorded or uploaded.",
+      warning:"Pulsing light. Skip if you are sensitive to it.",
+      tStart:"PREPARE TORCH",
+      tReadyButton:"SEND",
+      tReady:"Ready. Keep the light away from eyes.",
+      tWaiting:"Waiting for permission…",
+      tPlaying:"Sending…",
+      tNone:"Torch control is unavailable.",
+      tDone:"Sent. Torch off.",
       mTitle:"03 / THE OTHER SIDE",
-      mInfo:"Start the sensor and allow access if asked. Hold your phone securely, turn it screen down briefly, then turn it back.",
-      mStart:"START SENSOR",
-      mWait:"Turn your phone screen down…",
-      mBack:"Now turn the screen towards you.",
-      mDone:"YOU CAME BACK.",
-      mNone:"No sensor data received.",
-      mTimeout:"Time is up. You can try again.",
-      nInfo:"Optional. Requires a physical NFC tag, not a QR code. Allow scanning and hold a tag near your phone. Links are not opened and tags are not modified. Safari on iPhone does not support Web NFC.",
+      mInfo:"Start. Turn your phone screen down briefly, then turn it back. The colours will invert.",
+      mStart:"START",
+      mWait:"Turn your phone over.",
+      mBack:"Now turn it back.",
+      mDone:"THE OTHER SIDE.",
+      mNone:"Sensor unavailable.",
+      mTimeout:"Try again.",
+      nInfo:"Hold a physical NFC tag nearby, not a QR code. Detection only. No links opened or tag contents changed. Unavailable in Safari on iPhone.",
       nStart:"SCAN FOR A TAG",
-      nWait:"Hold a tag nearby. Scanning lasts up to 20 seconds.",
+      nWait:"Hold an NFC tag nearby.",
       nFound:"TAG DETECTED.",
-      nNone:"Web NFC is unavailable in this browser.",
-      nError:"Could not read the tag. Try holding it closer.",
+      nNone:"Web NFC is unavailable.",
+      nError:"Could not read. Hold the tag closer.",
       nEnd:"Scanning ended.",
       stop:"STOP",
       stopped:"Stopped.",
-      denied:"Permission denied or device error. You can still try the other effects.",
-      shop:"More unexpected things, this time to hold in your hands. dnrbt.com"
+      denied:"Permission denied or feature unavailable.",
+      shop:"More unexpected things. This time to hold in your hands. dnrbt.com"
     }
   };
-
-  let lang = "pl";
-  let epoch = 0;
-  let restoreOverflow = "";
-  const timers = new Set();
-
-  const vibration = {on:false,timer:null};
-  const light = {
-    stream:null,track:null,busy:false,on:false,
-    token:0,timer:null
-  };
-  const motion = {
-    on:false,busy:false,token:0,down:0,flipped:false,seen:false,
-    timer:null
-  };
-  const nfc = {controller:null,token:0,timer:null};
 
   const morse = {
     D:"-..",A:".-",N:"-.",I:"..",
     O:"---",C:"-.-.",R:".-.",B:"-...",T:"-"
   };
 
-  function t(key){return copy[lang][key]}
+  let lang = "pl";
+  let epoch = 0;
+  let previousOverflow = "";
+
+  const vibration = {on:false,timer:null};
+  const light = {
+    stream:null,track:null,busy:false,on:false,
+    token:0,timer:null,watchdog:null
+  };
+  const motion = {
+    on:false,busy:false,token:0,down:0,
+    flipped:false,seen:false,timer:null
+  };
+  const nfc = {controller:null,token:0,timer:null};
+
+  function t(key){
+    return copy[lang][key];
+  }
 
   function message(id,key){
     $(id).dataset.message = key || "";
     $(id).textContent = key ? t(key) : "";
   }
 
-  function later(fn,ms){
-    const id = setTimeout(() => {
-      timers.delete(id);
-      fn();
-    },ms);
-    timers.add(id);
-    return id;
-  }
-
-  function cancelTimer(id){
-    clearTimeout(id);
-    timers.delete(id);
-  }
-
-  function units(word){
-    const sequence = [];
+  function sequence(word){
+    const result = [];
     Array.from(word).forEach((letter,i) => {
-      Array.from(morse[letter]).forEach((symbol,j,array) => {
-        sequence.push({on:true,length:symbol === "-" ? 3 : 1});
-        if(j < array.length-1) sequence.push({on:false,length:1});
+      const symbols = Array.from(morse[letter]);
+      symbols.forEach((symbol,j) => {
+        result.push({on:true,units:symbol === "-" ? 3 : 1});
+        if(j < symbols.length-1){
+          result.push({on:false,units:1});
+        }
       });
-      if(i < word.length-1) sequence.push({on:false,length:3});
+      if(i < word.length-1){
+        result.push({on:false,units:3});
+      }
     });
-    return sequence;
+    return result;
   }
 
   function labels(){
@@ -314,7 +374,7 @@ section{margin-top:36px}
 
   function translate(next){
     lang = next;
-    $("experiment").lang = lang;
+    $("effects").lang = lang;
     document.querySelectorAll("[data-i]").forEach(el => {
       el.textContent = t(el.dataset.i);
     });
@@ -327,7 +387,7 @@ section{margin-top:36px}
   }
 
   function stopVibration(){
-    cancelTimer(vibration.timer);
+    clearTimeout(vibration.timer);
     if(navigator.vibrate){
       try{navigator.vibrate(0)}catch(_){}
     }
@@ -337,11 +397,13 @@ section{margin-top:36px}
 
   function stopLight(){
     light.token++;
-    cancelTimer(light.timer);
+    clearTimeout(light.timer);
+    clearTimeout(light.watchdog);
     if(light.stream){
       light.stream.getTracks().forEach(track => track.stop());
     }
-    light.stream = light.track = null;
+    light.stream = null;
+    light.track = null;
     light.on = false;
     labels();
   }
@@ -349,7 +411,7 @@ section{margin-top:36px}
   function stopMotion(){
     motion.token++;
     window.removeEventListener("devicemotion",onMotion);
-    cancelTimer(motion.timer);
+    clearTimeout(motion.timer);
     motion.on = false;
     motion.down = 0;
     motion.flipped = false;
@@ -358,7 +420,7 @@ section{margin-top:36px}
 
   function stopNfc(){
     nfc.token++;
-    cancelTimer(nfc.timer);
+    clearTimeout(nfc.timer);
     if(nfc.controller) nfc.controller.abort();
     nfc.controller = null;
     labels();
@@ -370,8 +432,6 @@ section{margin-top:36px}
     stopLight();
     stopMotion();
     stopNfc();
-    timers.forEach(clearTimeout);
-    timers.clear();
   }
 
   $("vibration").addEventListener("click",() => {
@@ -379,9 +439,13 @@ section{margin-top:36px}
       stopVibration();
       return message("vStatus","stopped");
     }
-    if(!navigator.vibrate) return message("vStatus","vNone");
+    if(!navigator.vibrate){
+      return message("vStatus","vNone");
+    }
 
-    const pattern = units("DANIOCOIN").map(step => step.length * 70);
+    const pattern = sequence("DANIOCOIN")
+      .map(item => item.units * 70);
+
     try{
       if(!navigator.vibrate(pattern)){
         return message("vStatus","vNone");
@@ -389,7 +453,8 @@ section{margin-top:36px}
       vibration.on = true;
       message("vStatus","vPlaying");
       labels();
-      vibration.timer = later(() => {
+
+      vibration.timer = setTimeout(() => {
         vibration.on = false;
         labels();
         message("vStatus","vDone");
@@ -399,34 +464,53 @@ section{margin-top:36px}
     }
   });
 
-  async function sendLight(){
+  function sendLight(){
+    clearTimeout(light.timer);
+    clearTimeout(light.watchdog);
+
     const token = light.token;
     const track = light.track;
-    const sequence = units("DNRBT");
+    const steps = sequence("DNRBT");
     let index = 0;
+
     light.on = true;
     message("tStatus","tPlaying");
     labels();
 
+    light.watchdog = setTimeout(() => {
+      if(token !== light.token) return;
+      stopLight();
+      message("tStatus","stopped");
+    },45000);
+
     async function step(){
-      if(token !== light.token || document.hidden) return;
-      if(index >= sequence.length){
+      if(token !== light.token) return;
+      if(document.hidden){
+        stopLight();
+        return;
+      }
+      if(index >= steps.length){
         stopLight();
         message("tStatus","tDone");
         return;
       }
-      const item = sequence[index++];
+
+      const item = steps[index++];
+
       try{
-        await track.applyConstraints({advanced:[{torch:item.on}]});
+        await track.applyConstraints({
+          advanced:[{torch:item.on}]
+        });
+
         if(token !== light.token) return;
-        // Slow signal: dot 0.7 s, dash 2.1 s.
-        light.timer = later(step,item.length * 700);
+        light.timer = setTimeout(step,item.units * 350);
       }catch(_){
         if(token !== light.token) return;
         stopLight();
         message("tStatus","denied");
       }
     }
+
     step();
   }
 
@@ -443,24 +527,32 @@ section{margin-top:36px}
 
     light.busy = true;
     $("torch").disabled = true;
+
     const token = ++light.token;
     const session = epoch;
     message("tStatus","tWaiting");
 
     try{
-      if(!navigator.mediaDevices?.getUserMedia) throw new Error();
+      if(!navigator.mediaDevices ||
+         !navigator.mediaDevices.getUserMedia){
+        throw new Error();
+      }
+
       const incoming = await navigator.mediaDevices.getUserMedia({
         audio:false,
         video:{facingMode:{ideal:"environment"}}
       });
 
-      if(token !== light.token || session !== epoch || document.hidden){
+      if(token !== light.token ||
+         session !== epoch ||
+         document.hidden){
         incoming.getTracks().forEach(track => track.stop());
         return;
       }
 
       light.stream = incoming;
       light.track = incoming.getVideoTracks()[0];
+
       const capabilities = light.track.getCapabilities
         ? light.track.getCapabilities() : {};
 
@@ -470,14 +562,17 @@ section{margin-top:36px}
         return;
       }
 
-      await light.track.applyConstraints({advanced:[{torch:false}]});
+      await light.track.applyConstraints({
+        advanced:[{torch:false}]
+      });
+
       if(token !== light.token) return;
 
       message("tStatus","tReady");
       labels();
 
-      // Release the camera if the user does not start the signal.
-      light.timer = later(() => {
+      light.timer = setTimeout(() => {
+        if(token !== light.token) return;
         stopLight();
         message("tStatus","stopped");
       },30000);
@@ -492,18 +587,16 @@ section{margin-top:36px}
     }
   });
 
-  // Cancel the preparation timeout before starting Morse.
-  $("torch").addEventListener("click",() => {
-    if(light.on) cancelTimer(light.timer);
-  });
-
   function onMotion(event){
-    const z = event.accelerationIncludingGravity?.z;
+    const gravity = event.accelerationIncludingGravity;
+    const z = gravity && gravity.z;
+
     if(typeof z !== "number" || !Number.isFinite(z)) return;
     motion.seen = true;
 
     if(z < -7){
       if(!motion.down) motion.down = Date.now();
+
       if(!motion.flipped && Date.now()-motion.down > 700){
         motion.flipped = true;
         message("mStatus","mBack");
@@ -514,7 +607,7 @@ section{margin-top:36px}
 
     if(motion.flipped && z > 5){
       stopMotion();
-      $("signal").classList.add("done");
+      $("effects").classList.toggle("inverted");
       message("mStatus","mDone");
     }
   }
@@ -525,33 +618,44 @@ section{margin-top:36px}
       return message("mStatus","stopped");
     }
     if(motion.busy) return;
+
     motion.busy = true;
     $("motion").disabled = true;
+
     const token = ++motion.token;
     const session = epoch;
 
     try{
       const Motion = window.DeviceMotionEvent;
       if(!window.isSecureContext || !Motion) throw new Error();
+
       if(typeof Motion.requestPermission === "function"){
-        if(await Motion.requestPermission() !== "granted") throw new Error();
+        const permission = await Motion.requestPermission();
+        if(permission !== "granted") throw new Error();
       }
-      if(token !== motion.token || session !== epoch || document.hidden) return;
+
+      if(token !== motion.token ||
+         session !== epoch ||
+         document.hidden) return;
 
       motion.on = true;
       motion.seen = false;
-      $("signal").classList.remove("done");
+      motion.down = 0;
+      motion.flipped = false;
+
       window.addEventListener("devicemotion",onMotion);
       message("mStatus","mWait");
       labels();
 
-      motion.timer = later(() => {
+      motion.timer = setTimeout(() => {
         const received = motion.seen;
         stopMotion();
         message("mStatus",received ? "mTimeout" : "mNone");
       },30000);
     }catch(_){
-      if(token === motion.token) message("mStatus","denied");
+      if(token === motion.token){
+        message("mStatus","denied");
+      }
     }finally{
       motion.busy = false;
       $("motion").disabled = false;
@@ -563,7 +667,9 @@ section{margin-top:36px}
       stopNfc();
       return message("nStatus","stopped");
     }
-    if(!("NDEFReader" in window)) return message("nStatus","nNone");
+    if(!("NDEFReader" in window)){
+      return message("nStatus","nNone");
+    }
 
     const token = ++nfc.token;
     const controller = new AbortController();
@@ -572,19 +678,25 @@ section{margin-top:36px}
 
     try{
       const reader = new NDEFReader();
+
       reader.onreading = () => {
         if(token !== nfc.token) return;
         stopNfc();
         message("nStatus","nFound");
       };
+
       reader.onreadingerror = () => {
-        if(token === nfc.token) message("nStatus","nError");
+        if(token === nfc.token){
+          message("nStatus","nError");
+        }
       };
+
       await reader.scan({signal:controller.signal});
       if(token !== nfc.token || controller.signal.aborted) return;
 
       message("nStatus","nWait");
-      nfc.timer = later(() => {
+
+      nfc.timer = setTimeout(() => {
         stopNfc();
         message("nStatus","nEnd");
       },20000);
@@ -596,20 +708,25 @@ section{margin-top:36px}
     }
   });
 
+  function clearMessages(){
+    ["vStatus","tStatus","mStatus","nStatus"]
+      .forEach(id => message(id,""));
+  }
+
   function open(){
-    restoreOverflow = document.body.style.overflow;
+    previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    $("experiment").hidden = false;
+    $("effects").hidden = false;
     $("site").setAttribute("inert","");
     $("close").focus();
   }
 
   function close(){
     stopAll();
-    ["vStatus","tStatus","mStatus","nStatus"].forEach(id => message(id,""));
-    $("experiment").hidden = true;
+    clearMessages();
+    $("effects").hidden = true;
     $("site").removeAttribute("inert");
-    document.body.style.overflow = restoreOverflow;
+    document.body.style.overflow = previousOverflow;
     $("open").focus();
   }
 
@@ -619,26 +736,35 @@ section{margin-top:36px}
   $("pl").addEventListener("click",() => translate("pl"));
   $("en").addEventListener("click",() => translate("en"));
 
-  $("experiment").addEventListener("keydown",event => {
-    if(event.key === "Escape") close();
+  $("effects").addEventListener("keydown",event => {
+    if(event.key === "Escape"){
+      close();
+      return;
+    }
     if(event.key !== "Tab") return;
-    const items = Array.from($("experiment").querySelectorAll(
-      "button:not(:disabled),a[href]"
-    ));
-    const first = items[0], last = items[items.length-1];
+
+    const items = Array.from(
+      $("effects").querySelectorAll("button:not(:disabled),a[href]")
+    );
+    const first = items[0];
+    const last = items[items.length-1];
+
     if(event.shiftKey && document.activeElement === first){
-      event.preventDefault();last.focus();
+      event.preventDefault();
+      last.focus();
     }else if(!event.shiftKey && document.activeElement === last){
-      event.preventDefault();first.focus();
+      event.preventDefault();
+      first.focus();
     }
   });
 
   document.addEventListener("visibilitychange",() => {
     if(document.hidden){
       stopAll();
-      ["vStatus","tStatus","mStatus","nStatus"].forEach(id => message(id,""));
+      clearMessages();
     }
   });
+
   window.addEventListener("pagehide",stopAll);
   translate("pl");
 })();
