@@ -99,6 +99,7 @@ nav a{
   // Ustawienia. Czasy w sekundach, szanse od 0 do 1.
   const FIRST = [1.5, 2.5];  // pierwsze pojawienie się
   const PAUSE = [15, 30];    // przerwa między kolejnymi
+  const LOGO_CHANCE = 0.35;  // wpada do logo zamiast przeskoczyć przez ekran
   const GOLD_CHANCE = 0.05;  // złoty: średnio 1 na 20
 
   const $ = id => document.getElementById(id);
@@ -116,8 +117,7 @@ nav a{
   const random = (min, max) => min + Math.random() * (max - min);
   const plan = range => setTimeout(show, random(...range) * 1000);
 
-  const flip = -1; // rysunek patrzy w prawo, a logo jest po lewej
-  let blinkAt = 0;
+  let flip = 1, blinkAt = 0, glanceAt = 0, glanceEnd = 0;
   const gaze = eyes.map(() => ({ x: 0, y: 0 }));
 
   function logoCenter() {
@@ -129,6 +129,12 @@ nav a{
     if (stage.hidden) return;
     const box = monster.getBoundingClientRect();
     const target = logoCenter();
+    // Patrzy prosto, a co chwilę zerka na logo.
+    if (now > glanceEnd) {
+      glanceAt = now + random(500, 1100);
+      glanceEnd = glanceAt + random(450, 750);
+    }
+    const glance = now >= glanceAt;
     if (now > blinkAt + 130) blinkAt = now + random(1200, 3200);
     const lid = now >= blinkAt ? 0.12 : 1;
     eyes.forEach((eye, i) => {
@@ -136,8 +142,8 @@ nav a{
       const dx = target.x - (box.left + box.width * side);
       const dy = target.y - (box.top + box.height * eye.y / 444);
       const far = Math.max(Math.hypot(dx, dy), 40);
-      gaze[i].x += (flip * dx / far - gaze[i].x) * 0.25;
-      gaze[i].y += (dy / far - gaze[i].y) * 0.25;
+      gaze[i].x += ((glance ? flip * dx / far : 0) - gaze[i].x) * 0.25;
+      gaze[i].y += ((glance ? dy / far : 0.2) - gaze[i].y) * 0.25;
       const x = eye.x + gaze[i].x * eye.rx;
       const y = eye.y + gaze[i].y * eye.ry;
       pupils[i].setAttribute("transform", `translate(${x} ${y}) scale(1 ${lid})`);
@@ -149,15 +155,17 @@ nav a{
     if (document.hidden || calm.matches || !runner.animate) return plan(PAUSE);
     const gold = location.hash === "#zloty" || Math.random() < GOLD_CHANCE;
     monster.classList.toggle("is-gold", gold);
-    monster.style.transform = `scaleX(${flip})`;
+    const toLogo = Math.random() < LOGO_CHANCE;
+    // Rysunek patrzy w prawo. Logo jest po lewej, więc do niego biegnie z prawej.
+    flip = toLogo || Math.random() < 0.5 ? -1 : 1;
     stage.hidden = false;
     requestAnimationFrame(look);
-    run(gold);
+    run(gold, toLogo);
   }
 
-  function end(animation) {
+  function finishRun(...animations) {
     stage.hidden = true;
-    animation.cancel();
+    monster.getAnimations().concat(animations).forEach(item => item.cancel());
     plan(PAUSE);
   }
 
@@ -175,35 +183,38 @@ nav a{
     ], { delay, duration: 1000, easing: "cubic-bezier(.4,0,.2,1)" });
   }
 
-  // Doskakuje pod logo, patrzy na nie i płynnie w nim znika.
-  function run(gold) {
+  // Skacze w poprzek ekranu na losowej wysokości albo z rozpędu wpada do logo.
+  function run(gold, toLogo) {
     const width = runner.offsetWidth, height = runner.offsetHeight;
-    const jump = height * (gold ? 0.7 : 0.45);
+    const jump = height * random(0.4, 0.7) * (gold ? 1.4 : 1);
+    const hopTime = random(420, 540);
+    const hops = Math.min(9, Math.max(4, Math.round(stage.clientWidth / random(110, 170))));
+    const y = () => random(jump, Math.max(jump, stage.clientHeight - height - 8));
+    const place = (x, y) => `translate(${x}px, ${y}px)`;
     const door = logoCenter();
-    const startY = random(0.5, 0.8) * stage.clientHeight - height / 2;
-    const start = `translate(${stage.clientWidth}px, ${startY}px)`;
-    const spot = `translate(${door.x - width / 4}px, ${door.y + 40 + height * 0.15}px)`;
-    const inside = `translate(${door.x - width / 2}px, ${door.y - height / 2}px)`;
-    const hops = Math.min(7, Math.max(5, Math.round(stage.clientWidth / 180)));
-    const hopTime = 560;
-    const wait = 800, enterTime = 700;
+    const start = place(flip > 0 ? -width : stage.clientWidth, y());
+    const finish = toLogo
+      ? place(door.x + width * 0.3, door.y + height * 0.5)
+      : place(flip > 0 ? stage.clientWidth : -width, y());
 
     monster.animate([
-      { transform: `translateY(0) scale(${flip * 1.04}, .96)`, easing: "cubic-bezier(.2,.6,.4,1)" },
+      { transform: `translateY(0) scale(${flip * 1.05}, .95)`, easing: "cubic-bezier(.2,.6,.4,1)" },
       { transform: `translateY(${-jump}px) scale(${flip}, 1)`, easing: "cubic-bezier(.6,0,.8,.4)" },
-      { transform: `translateY(0) scale(${flip * 1.04}, .96)` }
-    ], { duration: hopTime, iterations: hops });
+      { transform: `translateY(0) scale(${flip * 1.05}, .95)` }
+    ], { duration: hopTime, iterations: hops, fill: "forwards" });
 
-    const travel = runner.animate([{ transform: start }, { transform: spot }],
-      { duration: hopTime * hops, easing: "cubic-bezier(.3,.4,.6,1)", fill: "forwards" });
+    const travel = runner.animate([{ transform: start }, { transform: finish }],
+      { duration: hopTime * hops, fill: "forwards" });
     travel.onfinish = () => {
+      if (!toLogo) return finishRun(travel);
+      const enterTime = 380;
       const enter = runner.animate([
-        { transform: `${spot} scale(1)`, opacity: 1 },
-        { opacity: 1, offset: 0.6 },
-        { transform: `${inside} scale(.12)`, opacity: 0 }
-      ], { delay: wait, duration: enterTime, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
-      glow(gold, wait + enterTime * 0.6);
-      enter.onfinish = () => { travel.cancel(); end(enter); };
+        { transform: `${finish} scale(1)`, opacity: 1 },
+        { opacity: 1, offset: 0.7 },
+        { transform: `${place(door.x - width / 2, door.y - height / 2)} scale(.12)`, opacity: 0 }
+      ], { duration: enterTime, easing: "cubic-bezier(.4,0,.7,.6)", fill: "forwards" });
+      glow(gold, enterTime * 0.7);
+      enter.onfinish = () => finishRun(enter, travel);
     };
   }
 
