@@ -26,6 +26,7 @@ header{
   min-height:64px;padding:8px 32px;
   display:flex;align-items:center;
 }
+.home{position:relative;padding:8px;margin:-8px} /* większe pole dotyku */
 .logo{display:block;width:100px;height:32px;object-fit:cover}
 main{
   flex:1;display:flex;flex-direction:column;
@@ -40,13 +41,23 @@ nav a{
 }
 @media(hover:hover){nav a:hover{opacity:.65}}
 @media(max-width:600px){header{padding-inline:16px}}
+/* Smuga światła, przycięta do kształtu liter. */
+.sheen{
+  position:absolute;inset:8px;overflow:hidden;pointer-events:none;
+  -webkit-mask:url("https://cdn.shopify.com/s/files/1/1115/8591/9315/files/dnrbt.svg?v=1793144338") center/cover no-repeat;
+  mask:url("https://cdn.shopify.com/s/files/1/1115/8591/9315/files/dnrbt.svg?v=1793144338") center/cover no-repeat;
+}
+.sheen i{
+  position:absolute;top:0;bottom:0;left:0;width:42%;opacity:.75;
+  transform:translateX(-110%);
+  background:linear-gradient(105deg,transparent 15%,var(--light,#fff) 50%,transparent 85%);
+}
 .stage{
   position:fixed;inset:0;z-index:5;
   overflow:hidden;pointer-events:none;
 }
 .stage[hidden]{display:none}
 #runner{position:absolute;left:0;top:0;width:clamp(72px,12vw,110px)}
-#runner.peek{width:clamp(120px,16vw,170px)}
 #monster{position:relative;color:#000;transform-origin:50% 100%}
 #monster img{display:block;width:100%;height:auto}
 #monster svg{position:absolute;inset:0;width:100%;height:100%}
@@ -57,15 +68,15 @@ nav a{
 </head>
 <body>
 <header>
-  <a href="https://www.dnrbt.com/">
+  <a class="home" href="https://www.dnrbt.com/" aria-label="DNRBT – sklep">
     <img class="logo"
       src="https://cdn.shopify.com/s/files/1/1115/8591/9315/files/dnrbt.svg?v=1793144338"
       alt="DNRBT" width="100" height="32">
+    <span class="sheen" aria-hidden="true"><i></i></span>
   </a>
 </header>
 <main>
   <nav aria-label="Linki">
-    <a href="https://www.dnrbt.com/">SKLEP</a>
     <a href="https://www.tiktok.com/@daniocoin">TIKTOK</a>
     <a href="https://www.instagram.com/daniocoin">INSTAGRAM</a>
     <a href="https://youtube.com/@daniorobot">YOUTUBE</a>
@@ -86,14 +97,15 @@ nav a{
 <script>
 (() => {
   // Ustawienia. Czasy w sekundach, szanse od 0 do 1.
-  const FIRST = [4, 8];      // pierwsze pojawienie się
-  const PAUSE = [20, 45];    // przerwa między kolejnymi
-  const PEEK_TIME = [4, 7];  // jak długo podgląda
-  const PEEK_CHANCE = 0.4;   // podgląda zamiast skakać
+  const FIRST = [1.5, 2.5];  // pierwsze pojawienie się
+  const PAUSE = [15, 30];    // przerwa między kolejnymi
   const GOLD_CHANCE = 0.05;  // złoty: średnio 1 na 20
 
   const $ = id => document.getElementById(id);
   const stage = $("stage"), runner = $("runner"), monster = $("monster");
+  const logo = document.querySelector(".logo");
+  const home = document.querySelector(".home");
+  const light = document.querySelector(".sheen i");
   const pupils = [...document.querySelectorAll(".pupil")];
   // Środek oka i zakres ruchu źrenicy, w jednostkach rysunku 356 × 444.
   const eyes = [
@@ -104,12 +116,19 @@ nav a{
   const random = (min, max) => min + Math.random() * (max - min);
   const plan = range => setTimeout(show, random(...range) * 1000);
 
-  let pointer = null, flip = 1, blinkAt = 0, duck = null;
+  const flip = -1; // rysunek patrzy w prawo, a logo jest po lewej
+  let blinkAt = 0;
+  const gaze = eyes.map(() => ({ x: 0, y: 0 }));
+
+  function logoCenter() {
+    const box = logo.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  }
 
   function look(now) {
     if (stage.hidden) return;
     const box = monster.getBoundingClientRect();
-    const target = pointer || { x: innerWidth / 2, y: innerHeight / 2 };
+    const target = logoCenter();
     if (now > blinkAt + 130) blinkAt = now + random(1200, 3200);
     const lid = now >= blinkAt ? 0.12 : 1;
     eyes.forEach((eye, i) => {
@@ -117,8 +136,10 @@ nav a{
       const dx = target.x - (box.left + box.width * side);
       const dy = target.y - (box.top + box.height * eye.y / 444);
       const far = Math.max(Math.hypot(dx, dy), 40);
-      const x = eye.x + flip * dx / far * eye.rx;
-      const y = eye.y + dy / far * eye.ry;
+      gaze[i].x += (flip * dx / far - gaze[i].x) * 0.25;
+      gaze[i].y += (dy / far - gaze[i].y) * 0.25;
+      const x = eye.x + gaze[i].x * eye.rx;
+      const y = eye.y + gaze[i].y * eye.ry;
       pupils[i].setAttribute("transform", `translate(${x} ${y}) scale(1 ${lid})`);
     });
     requestAnimationFrame(look);
@@ -127,14 +148,11 @@ nav a{
   function show() {
     if (document.hidden || calm.matches || !runner.animate) return plan(PAUSE);
     const gold = location.hash === "#zloty" || Math.random() < GOLD_CHANCE;
-    const peeks = Math.random() < PEEK_CHANCE;
-    flip = Math.random() < 0.5 ? 1 : -1; // rysunek patrzy w prawo
     monster.classList.toggle("is-gold", gold);
-    runner.classList.toggle("peek", peeks);
     monster.style.transform = `scaleX(${flip})`;
     stage.hidden = false;
     requestAnimationFrame(look);
-    if (peeks) peek(); else run(gold);
+    run(gold);
   }
 
   function end(animation) {
@@ -143,56 +161,51 @@ nav a{
     plan(PAUSE);
   }
 
+  // Jedna spokojna reakcja logo: lekki oddech i smuga światła, bez trzęsienia.
+  function glow(gold, delay) {
+    home.style.setProperty("--light", gold ? "#ffce00" : "#fff");
+    home.animate([
+      { transform: "scale(1)" },
+      { transform: "scale(1.04)", offset: 0.35 },
+      { transform: "scale(1)" }
+    ], { delay, duration: 1100, easing: "cubic-bezier(.4,0,.2,1)" });
+    light.animate([
+      { transform: "translateX(-110%)" },
+      { transform: "translateX(250%)" }
+    ], { delay, duration: 1000, easing: "cubic-bezier(.4,0,.2,1)" });
+  }
+
+  // Doskakuje pod logo, patrzy na nie i płynnie w nim znika.
   function run(gold) {
     const width = runner.offsetWidth, height = runner.offsetHeight;
-    const jump = height * (gold ? 1 : 0.7);
-    const y = () => random(jump, Math.max(jump, stage.clientHeight - height - 8));
-    const from = flip > 0 ? -width : stage.clientWidth;
-    const to = flip > 0 ? stage.clientWidth : -width;
-    const hops = Math.max(4, Math.round(stage.clientWidth / 150));
-    const hopTime = 480;
+    const jump = height * (gold ? 0.7 : 0.45);
+    const door = logoCenter();
+    const startY = random(0.5, 0.8) * stage.clientHeight - height / 2;
+    const start = `translate(${stage.clientWidth}px, ${startY}px)`;
+    const spot = `translate(${door.x - width / 4}px, ${door.y + 40 + height * 0.15}px)`;
+    const inside = `translate(${door.x - width / 2}px, ${door.y - height / 2}px)`;
+    const hops = Math.min(7, Math.max(5, Math.round(stage.clientWidth / 180)));
+    const hopTime = 560;
+    const wait = 800, enterTime = 700;
 
     monster.animate([
-      { transform: `translateY(0) scale(${flip * 1.12}, .85)`, easing: "cubic-bezier(.2,.7,.4,1)" },
-      { transform: `translateY(${-jump}px) scale(${flip}, 1)`, easing: "cubic-bezier(.6,0,.8,.3)" },
-      { transform: `translateY(0) scale(${flip * 1.12}, .85)` }
+      { transform: `translateY(0) scale(${flip * 1.04}, .96)`, easing: "cubic-bezier(.2,.6,.4,1)" },
+      { transform: `translateY(${-jump}px) scale(${flip}, 1)`, easing: "cubic-bezier(.6,0,.8,.4)" },
+      { transform: `translateY(0) scale(${flip * 1.04}, .96)` }
     ], { duration: hopTime, iterations: hops });
 
-    const travel = runner.animate([
-      { transform: `translate(${from}px, ${y()}px)` },
-      { transform: `translate(${to}px, ${y()}px)` }
-    ], { duration: hopTime * hops, fill: "forwards" });
-    travel.onfinish = () => end(travel);
-  }
-
-  // Wychyla się zza dolnej krawędzi. Chowa się, gdy podejdzie kursor lub palec.
-  function peek() {
-    const x = random(8, Math.max(8, stage.clientWidth - runner.offsetWidth - 8));
-    const down = `translate(${x}px, ${stage.clientHeight}px)`;
-    const up = `translate(${x}px, ${stage.clientHeight - runner.offsetHeight * 0.42}px)`;
-    const rise = runner.animate([{ transform: down }, { transform: up }],
-      { duration: 700, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" });
-    const timer = setTimeout(() => duck(450), random(...PEEK_TIME) * 1000);
-    duck = duration => {
-      duck = null;
-      clearTimeout(timer);
-      const now = getComputedStyle(runner).transform;
-      const hide = runner.animate([{ transform: now }, { transform: down }],
-        { duration, easing: "ease-in", fill: "forwards" });
-      hide.onfinish = () => { rise.cancel(); end(hide); };
+    const travel = runner.animate([{ transform: start }, { transform: spot }],
+      { duration: hopTime * hops, easing: "cubic-bezier(.3,.4,.6,1)", fill: "forwards" });
+    travel.onfinish = () => {
+      const enter = runner.animate([
+        { transform: `${spot} scale(1)`, opacity: 1 },
+        { opacity: 1, offset: 0.6 },
+        { transform: `${inside} scale(.12)`, opacity: 0 }
+      ], { delay: wait, duration: enterTime, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
+      glow(gold, wait + enterTime * 0.6);
+      enter.onfinish = () => { travel.cancel(); end(enter); };
     };
   }
-
-  function track(event) {
-    pointer = { x: event.clientX, y: event.clientY };
-    if (!duck) return;
-    const box = monster.getBoundingClientRect();
-    const dx = Math.max(box.left - pointer.x, 0, pointer.x - box.right);
-    const dy = Math.max(box.top - pointer.y, 0);
-    if (Math.hypot(dx, dy) < 50) duck(160);
-  }
-  addEventListener("pointermove", track, { passive: true });
-  addEventListener("pointerdown", track, { passive: true });
 
   plan(FIRST);
 })();
